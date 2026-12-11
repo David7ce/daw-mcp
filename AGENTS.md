@@ -68,9 +68,16 @@ cd mcp-server; npm ci; npm run build
 $env:DAW_MCP_LIVE = "1"; npm run test:live      # DAW_LIVE_TRACK=<n> to pick the track
 ```
 
-Not covered (no tool or manual): save/reopen of the project, closing the DAW mid-session
-(the client reports the closed connection and reconnects on the next call), unrelated
-project data beyond the neighbour clip.
+Verified by hand (2026-12-11, Windows 11 + Bitwig 6.1.10; there is no save/open tool, so the
+project is saved with Ctrl+S in Bitwig): a clip with 3 notes survives save, close and reopen
+(same notes, name and track list), and with the DAW closed mid-session the MCP server returns an
+error and reconnects by itself ~3 s after Bitwig is back (the first reads during project load can
+be transient/partial: wait for the project to finish loading). Not covered: unrelated project
+data beyond the neighbour clip and the track list.
+
+Quirks seen: creating a clip selects its track and Bitwig moves the record-arm to it (`arm` on
+the previous track turns off), so `arm` is not preserved across clip operations. `batch_delete_clips`
+settles asynchronously: a `batch_list_clips` right after can still list the clip for a moment.
 
 **Found by the live test (Bitwig):** re-writing an existing note with `batch_set_notes` using
 a *shorter* duration used to leave the tail of the old note as an extra note. `ClipHandler.setNote`

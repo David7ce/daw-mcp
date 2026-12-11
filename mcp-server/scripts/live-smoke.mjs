@@ -86,7 +86,13 @@ try {
 } finally {
   if (created.length) {
     await call("batch_delete_clips", { clips: created });
-    const left = await call("batch_list_clips", { trackIndex: track });
+    // Deletes settle asynchronously in Bitwig: a list right after the delete can still show the clip.
+    let left;
+    for (let attempt = 0; attempt < 6; attempt++) {
+      left = await call("batch_list_clips", { trackIndex: track });
+      if (!JSON.stringify(left.data).includes("live-smoke")) break;
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
     check("cleanup: test clips removed", !JSON.stringify(left.data).includes("live-smoke"), left.text.slice(0, 200));
   }
   await client.close();
