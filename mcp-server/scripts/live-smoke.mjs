@@ -1,0 +1,97 @@
+// Live smoke test against a REAL running Bitwig (or Ableton) session.
+// Use a DISPOSABLE, empty project: it creates two clips in slots 1-2 of one track and deletes them again.
+//
+//   cd mcp-server && npm run build
+//   DAW_MCP_LIVE=1 npm run test:live            (PowerShell: $env:DAW_MCP_LIVE=1; npm run test:live)
+//
+// Optional: DAW_LIVE_TRACK=<1-based track index> (default: first Instrument track), DAW_LIVE_DAW=bitwig|ableton.
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+
+if (process.env.DAW_MCP_LIVE !== "1") {
+  console.error("Refusing to run: set DAW_MCP_LIVE=1 and open an empty, disposable project first.");
+  process.exit(2);
+}
+
+const daw = process.env.DAW_LIVE_DAW ? { daw: process.env.DAW_LIVE_DAW } : {};
+const client = new Client({ name: "daw-mcp-live-smoke", version: "1" }, { capabilities: {} });
+await client.connect(new StdioClientTransport({ command: "node", args: ["dist/index.js"], stderr: "ignore" }));
+
+const results = [];
+const check = (name, ok, detail = "") => {
+  results.push(ok);
+  console.log(`${ok ? "PASS" : "FAIL"}  ${name}${ok ? "" : detail ? "  -> " + detail : ""}`);
+};
+const call = async (name, args = {}) => {
+  const res = await client.callTool({ name, arguments: { ...daw, ...args } });
+  const text = (res.content ?? []).map((part) => part.text ?? "").join("");
+  let data = text;
+  try { data = JSON.parse(text); } catch { /* plain-text reply */ }
+  return { isError: !!res.isError, data, text };
+};
+const notesOf = (reply) => (reply.data?.clips?.[0]?.notes ?? []).map((n) => [...n]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+const same = (got, want) =>
+  got.length === want.length &&
+  got.every((n, i) => n[0] === want[i][0] && n[1] === want[i][1] && Math.abs(n[2] - want[i][2]) <= 1 && Math.abs(n[3] - want[i][3]) < 0.01);
+
+const created = [];
+let track;
+try {
+  const daws = await call("get_daws");
+  const target = daw.daw ?? daws.data?.summary?.defaultDaw;
+  const connected = daws.data?.daws?.find((d) => d.daw === target)?.connected;
+  check(`connect to ${target}`, connected === true, "DAW not connected; open the project and enable the extension");
+  if (connected !== true) throw new Error("not connected");
+
+  const info = await call("get_project_info");
+  check("project info readable", !info.isError && typeof info.data?.bpm === "number", info.text);
+
+  const tracks = await call("list_tracks");
+  const list = Array.isArray(tracks.data) ? tracks.data : [];
+  track = Number(process.env.DAW_LIVE_TRACK) || list.find((t) => t.type === "Instrument")?.index;
+  check("track to test on", Number.isInteger(track), "no Instrument track found; set DAW_LIVE_TRACK");
+  if (!Number.isInteger(track)) throw new Error("no track");
+
+  for (const slotIndex of [1, 2]) {
+    const made = await call("batch_create_clips", { clips: [{ trackIndex: track, slotIndex, lengthInBeats: 4, name: `live-smoke ${slotIndex}` }] });
+    const ok = made.data?.success === true;
+    check(`create clip in slot ${slotIndex} (refuses to overwrite)`, ok, made.text.slice(0, 200));
+    if (!ok) throw new Error("create failed");
+    created.push({ trackIndex: track, slotIndex });
+  }
+  const [a, b] = created;
+
+  const original = [[0, 60, 100, 1], [1, 64, 90, 1], [2, 67, 80, 1.5]];
+  await call("batch_set_notes", { ...a, notes: original });
+  const bNotes = [[0, 72, 64, 2]];
+  await call("batch_set_notes", { ...b, notes: bNotes });
+
+  check("insert + read back exact notes", same(notesOf(await call("batch_get_notes", a)), original));
+
+  // Modify through batch_set_note_properties (velocity is 0.0-1.0). Re-writing a note with batch_set_notes
+  // is not a clean edit: a shorter duration leaves the old note's tail behind (see AGENTS.md, known limits).
+  // The tool is disabled by default (hidden from the tool list) but the server still accepts the call.
+  const edit = await call("batch_set_note_properties", { ...a, notes: [{ x: 1, y: 64, velocity: 0.4, duration: 0.5 }] });
+  const modified = [[0, 60, 100, 1], [1, 64, 51, 0.5], [2, 67, 80, 1.5]];
+  check("modify one note (velocity+duration), no stray notes", !edit.isError && same(notesOf(await call("batch_get_notes", a)), modified), edit.text.slice(0, 200));
+
+  await call("batch_clear_notes", { ...a, notes: [{ x: 2, y: 67 }] });
+  check("delete one note", same(notesOf(await call("batch_get_notes", a)), modified.filter((n) => n[1] !== 67)));
+
+  check("unrelated clip untouched", same(notesOf(await call("batch_get_notes", b)), bNotes));
+
+  const dup = await call("batch_create_clips", { clips: [{ trackIndex: track, slotIndex: 1, lengthInBeats: 4 }] });
+  check("refuses to overwrite an occupied slot", dup.data?.success === false, dup.text.slice(0, 200));
+} catch (err) {
+  if (!String(err.message).match(/not connected|no track|create failed/)) check("unexpected error", false, String(err));
+} finally {
+  if (created.length) {
+    await call("batch_delete_clips", { clips: created });
+    const left = await call("batch_list_clips", { trackIndex: track });
+    check("cleanup: test clips removed", !JSON.stringify(left.data).includes("live-smoke"), left.text.slice(0, 200));
+  }
+  await client.close();
+}
+const failed = results.filter((ok) => !ok).length;
+console.log(failed ? `\n${failed} of ${results.length} checks FAILED` : `\nAll ${results.length} checks passed`);
+process.exit(failed ? 1 : 0);
