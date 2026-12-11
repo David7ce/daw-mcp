@@ -348,7 +348,11 @@ public class ClipHandler {
         double duration = params.has("duration") ? params.get("duration").getAsDouble() : 0.25;
         int channel = params.has("channel") ? params.get("channel").getAsInt() : 0;
 
-        getClip().setStep(channel, x, y, velocity, duration);
+        // Clear first: writing a shorter note over a longer one at the same step would
+        // otherwise leave the old note's tail behind as a second note (verified live).
+        Clip clip = getClip();
+        clip.clearStep(channel, x, y);
+        clip.setStep(channel, x, y, velocity, duration);
         return successResponse();
     }
 

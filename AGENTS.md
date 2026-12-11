@@ -73,9 +73,11 @@ Not covered (no tool or manual): save/reopen of the project, closing the DAW mid
 project data beyond the neighbour clip.
 
 **Found by the live test (Bitwig):** re-writing an existing note with `batch_set_notes` using
-a *shorter* duration does not replace it: the tail of the old note stays as an extra note.
-Edit existing notes with `batch_set_note_properties` instead (clean, verified). That tool is
-disabled by default and hidden from the tool list, but the server still accepts the call.
+a *shorter* duration used to leave the tail of the old note as an extra note. `ClipHandler.setNote`
+now clears the step before writing (unit-tested; the live check "modify one note via
+batch_set_notes, no stray tail" needs the extension rebuilt and reinstalled to pass). Older
+installed builds still show the tail; `batch_set_note_properties` edits cleanly there. That tool
+is disabled by default and hidden from the tool list, but the server still accepts the call.
 
 ## Release Build
 

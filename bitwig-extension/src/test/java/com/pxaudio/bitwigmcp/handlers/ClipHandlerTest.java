@@ -249,6 +249,20 @@ class ClipHandlerTest {
     }
 
     @Test
+    void setNote_clearsTheStepBeforeWritingSoAShorterNoteLeavesNoTail() {
+        JsonObject params = new JsonObject();
+        params.addProperty("x", 1.0);
+        params.addProperty("y", 64);
+        params.addProperty("duration", 0.5);
+
+        handler.handle("setNote", params);
+
+        org.mockito.InOrder order = inOrder(cursorClip);
+        order.verify(cursorClip).clearStep(0, 4, 64);
+        order.verify(cursorClip).setStep(0, 4, 64, 100, 0.5);
+    }
+
+    @Test
     void setNote_roundsFractionalStepsAndAppliesDefaults() {
         JsonObject params = new JsonObject();
         params.addProperty("x", 0.26); // -> step 1.04 rounds to step 1

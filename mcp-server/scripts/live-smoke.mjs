@@ -68,12 +68,11 @@ try {
 
   check("insert + read back exact notes", same(notesOf(await call("batch_get_notes", a)), original));
 
-  // Modify through batch_set_note_properties (velocity is 0.0-1.0). Re-writing a note with batch_set_notes
-  // is not a clean edit: a shorter duration leaves the old note's tail behind (see AGENTS.md, known limits).
-  // The tool is disabled by default (hidden from the tool list) but the server still accepts the call.
-  const edit = await call("batch_set_note_properties", { ...a, notes: [{ x: 1, y: 64, velocity: 0.4, duration: 0.5 }] });
-  const modified = [[0, 60, 100, 1], [1, 64, 51, 0.5], [2, 67, 80, 1.5]];
-  check("modify one note (velocity+duration), no stray notes", !edit.isError && same(notesOf(await call("batch_get_notes", a)), modified), edit.text.slice(0, 200));
+  // Re-writing a note with a shorter duration must replace it, not leave the old note's tail behind
+  // (needs the extension built after the setNote clear-first fix).
+  await call("batch_set_notes", { ...a, notes: [[1, 64, 50, 0.5]] });
+  const modified = [[0, 60, 100, 1], [1, 64, 50, 0.5], [2, 67, 80, 1.5]];
+  check("modify one note via batch_set_notes, no stray tail", same(notesOf(await call("batch_get_notes", a)), modified));
 
   await call("batch_clear_notes", { ...a, notes: [{ x: 2, y: 67 }] });
   check("delete one note", same(notesOf(await call("batch_get_notes", a)), modified.filter((n) => n[1] !== 67)));
