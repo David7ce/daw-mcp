@@ -205,7 +205,7 @@ That's it. Claude can now see what's in your clips and create new musical conten
 
 ## Current Limitations
 
-**Clip Launcher / Session View only.** This works with clips in the session/launcher view. Arrangement view is intentionally out of scope — the discrete clip paradigm is better suited for AI-assisted workflows, and you're the one who arranges clips into songs.
+**Clip Launcher / Session View only.** This works with clips in the session/launcher view. Arrangement view is not available: Bitwig's public Controller API does not expose arrangement clips (see AGENTS.md for how it could be added). The discrete clip paradigm also suits AI-assisted workflows well.
 
 **MIDI only.** Audio clips, automation, and mixing are outside the current scope.
 

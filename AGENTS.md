@@ -2,24 +2,25 @@
 
 MCP server for controlling DAWs (Bitwig Studio, Ableton Live) from Claude.
 
-## Scope: Session View / Clip Launcher Only
+## Scope: clip launcher first; arrangement not available through the public API
 
-**This project intentionally targets only the clip launcher (Bitwig) / session view (Ableton) paradigm.** Arrangement view is out of scope.
+**Today this project works with the clip launcher (Bitwig) / session view (Ableton).** Arrangement
+view is **not out of scope by design any more**; it is not available because Bitwig's public
+Controller API does not expose arrangement clips (verified; there is also no track-to-track
+routing and no offline export). Decision of 2026-12-11 (owner): do not rule arrangement out.
 
-**Rationale:**
+**How arrangement would be added (not started):**
+- Do not reimplement it here with Bitwig's private API. [bitwig-agent](https://github.com/BANANASJIM/bitwig-agent) already has it (`arranger.*`, `clips.insert`, `export.audio`), version-gated by the exact `bitwig.jar` hash.
+- On this Windows machine the local jar (6.1.10, SHA-256 `7095e738…fa4cb3`) is not in bitwig-agent's table (it maps the Linux jar), so those features report unavailable. The route is to contribute a Windows name table there, or to reuse its extension on Linux when we get a Linux environment.
+- Public-API things that exist and are used instead: Save, Master Recording (real-time render), Bounce In Place and Export actions (`list_actions`), launcher recording.
+
+**Rationale kept from before (still true):**
 - Clip launcher provides discrete, addressable units (track × slot) - ideal for AI-driven workflows
 - Arrangement view has continuous timeline addressing - fragile, less intuitive for AI
-- Bitwig's Control Surface API doesn't expose arrangement clips at all
-- Ableton's API has arrangement access, but asymmetric support across DAWs is undesirable
-- The user arranges clips into songs - that's human creative territory
+- Asymmetric support across DAWs (Ableton's API does reach the arrangement) is a cost
+- No Reaper support here (Reaper lacks a clip launcher paradigm); other DAWs are out of scope until Bitwig is solid
 
-**Implications:**
-- No arrangement clip creation, reading, or note manipulation
-- No Reaper support (Reaper lacks a clip launcher paradigm entirely)
-- MIDI/OSC alternatives were considered but rejected - not worth the complexity
-
-**Workflow:** AI generates clips in launcher slots → User arranges them into songs on timeline.
-
+**Workflow today:** AI generates clips in launcher slots → AI or user arranges them into songs on the timeline.
 ## Project Structure
 
 - `bitwig-extension/` - Java extension for Bitwig Studio (TCP server on port 8181)
