@@ -21,9 +21,30 @@ public class ProjectHandler {
         switch (action) {
             case "getInfo":
                 return getProjectInfo();
+            case "save":
+                return saveProject();
             default:
                 throw new IllegalArgumentException("Unknown project action: " + action);
         }
+    }
+
+    /**
+     * Invoke Bitwig's own "Save" action (public Controller API, the same one Ctrl+S runs).
+     * The API gives no completion signal, so this reports that the save was requested,
+     * not that it finished. A project that was never saved has no file yet, and Bitwig
+     * then opens its Save As dialog instead.
+     */
+    private JsonElement saveProject() {
+        Action save = extension.getApplication().getAction("Save");
+        if (save == null) {
+            throw new IllegalStateException("This Bitwig version has no 'Save' action");
+        }
+        save.invoke();
+
+        JsonObject result = new JsonObject();
+        result.addProperty("success", true);
+        result.addProperty("requested", true);
+        return result;
     }
 
     private JsonElement getProjectInfo() {

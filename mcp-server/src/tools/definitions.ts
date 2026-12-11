@@ -39,6 +39,17 @@ export function createToolDefinitions(config: Config): Tool[] {
         required: []
       }
     },
+    {
+      name: 'save_project',
+      description: 'Save the current project (runs Bitwig\'s own Save action, like Ctrl+S). Bitwig only. ' +
+        'Reports that the save was requested, not that it finished; a project that was never saved opens the Save As dialog instead. ' +
+        'There is no tool to open a project.',
+      inputSchema: {
+        type: 'object',
+        properties: { ...dawParam },
+        required: []
+      }
+    },
     // Transport tools
     {
       name: 'transport_play',

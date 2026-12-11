@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { handleGetDaws, handleGetProjectInfo } from './project.js';
+import { handleGetDaws, handleGetProjectInfo, handleSaveProject } from './project.js';
 import type { HandlerContext } from './types.js';
 import type { DAWClientManager } from '../daw-client.js';
 import type { Config } from '../config.js';
@@ -70,4 +70,26 @@ test('get_project_info passes the DAW response straight through', async () => {
 
   const result = await handleGetProjectInfo(ctx);
   assert.deepEqual(textOf(result), { bpm: 128, timeSignatureNumerator: 4 });
+});
+
+// --- save_project ---
+
+test('save_project sends project.save and passes the reply through', async () => {
+  const calls: Array<{ method: string; params: unknown }> = [];
+  const manager = { send: async (method: string, params: unknown) => { calls.push({ method, params }); return { success: true, requested: true }; } } as unknown as DAWClientManager;
+  const ctx: HandlerContext = { dawManager: manager, config: fakeConfig(), daw: 'bitwig', args: {} };
+
+  const result = await handleSaveProject(ctx);
+
+  assert.deepEqual(calls, [{ method: 'project.save', params: {} }]);
+  assert.deepEqual(textOf(result), { success: true, requested: true });
+});
+
+test('save_project surfaces a DAW failure as an error result', async () => {
+  const manager = { send: async () => { throw new Error('This Bitwig version has no Save action'); } } as unknown as DAWClientManager;
+  const ctx: HandlerContext = { dawManager: manager, config: fakeConfig(), daw: 'bitwig', args: {} };
+
+  const result = await handleSaveProject(ctx);
+
+  assert.equal(result.isError, true);
 });

@@ -88,4 +88,32 @@ class ProjectHandlerTest {
     void unknownAction_throws() {
         assertThrows(IllegalArgumentException.class, () -> handler.handle("bogus", new JsonObject()));
     }
+
+    // --- save ---
+
+    @Test
+    void save_invokesTheSaveActionAndReportsItWasRequested() {
+        Application application = mock(Application.class);
+        Action save = mock(Action.class);
+        when(extension.getApplication()).thenReturn(application);
+        when(application.getAction("Save")).thenReturn(save);
+
+        JsonObject result = handler.handle("save", new JsonObject()).getAsJsonObject();
+
+        verify(save).invoke();
+        assertTrue(result.get("success").getAsBoolean());
+        assertTrue(result.get("requested").getAsBoolean());
+    }
+
+    @Test
+    void save_failsClearlyWhenBitwigHasNoSaveAction() {
+        Application application = mock(Application.class);
+        when(extension.getApplication()).thenReturn(application);
+        when(application.getAction("Save")).thenReturn(null);
+
+        IllegalStateException error = assertThrows(IllegalStateException.class,
+                () -> handler.handle("save", new JsonObject()));
+
+        assertTrue(error.getMessage().contains("Save"));
+    }
 }
