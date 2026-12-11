@@ -229,5 +229,5 @@ Real-world usage has shown the essential feature set:
 
 ## Out of Scope
 
-- **Arrangement view** - Bitwig API doesn't expose it; session view is better suited for AI workflows anyway
+- **Arrangement view** - Bitwig's public API doesn't expose it; not ruled out (see AGENTS.md: it needs bitwig-agent's version-gated private route, not a reimplementation here)
 - **Reaper** - No clip launcher paradigm; would require MIDI/OSC which adds complexity for marginal benefit
