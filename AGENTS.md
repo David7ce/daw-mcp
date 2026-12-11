@@ -94,7 +94,7 @@ Polysynth clip, file non-silent (peak about -22 dBFS). Flow: `master_recording s
 wait the clip length plus the release tail, `stop_clip`, `master_recording stop`. It cannot render
 faster than real time, and it records the whole master output. Offline export (`export.audio`) is
 a private bitwig-agent feature and is not available here. `batch_create_clips` + notes + this give the
-compose, render, analyze loop; analysis is done outside (e.g. Python + numpy).
+compose, render, analyze loop; analysis is done outside, see `docs/AUDIO_FEEDBACK_LOOP.md`.
 
 ## Release Build
 
