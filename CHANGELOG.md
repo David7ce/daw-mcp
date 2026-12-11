@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-11, Phase 1 on Windows: live test, setNote fix, save_project
+
+- **Added** `save_project` (`project.save`): runs Bitwig's public Save action. Requested, not confirmed (no completion signal).
+- **Fixed** `setNote` leaving the old note's tail when a shorter note was written over it (clears the step first).
+- **Added** `npm run test:live` (`mcp-server/scripts/live-smoke.mjs`), a manual live test against a running DAW; 12/12 on Windows 11 + Bitwig 6.1.10.
+
 ## 2026-08-20, fixed a real crash found via real-audio transcription, full audio2score-mcp pipeline verified live
 
 - **Fixed a real bug**: `batch_set_notes` on Bitwig threw

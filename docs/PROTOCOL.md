@@ -1,3 +1,13 @@
+
+#### `project.save`
+
+Bitwig only. Runs Bitwig's own `Save` action (the same as Ctrl+S).
+
+**Params:** none
+
+**Result:** `{"success": true, "requested": true}`. The Controller API has no completion signal, so this means the save was requested, not finished. A project that was never saved opens Bitwig's Save As dialog instead. There is no method to open a project.
+
+---
 # DAW MCP Protocol Specification
 
 JSON-RPC 2.0 protocol over TCP for communication between the MCP server and DAW extensions.

@@ -61,15 +61,14 @@ python tests/test_ableton_clip_handler.py -v
 (stdio). **Open an empty, disposable project first**: it creates two clips in slots 1-2 of
 the first Instrument track, checks insert/readback, modify, delete-one-note, an untouched
 neighbour clip and the no-overwrite guard, then deletes both clips. Verified on Windows 11 +
-Bitwig 6.1.10 (11/11 checks).
+Bitwig 6.1.10 (11/11 checks, 12/12 with `DAW_LIVE_PROJECT=<path of the open .bwproject>`, which also checks that `save_project` writes the file).
 
 ```powershell
 cd mcp-server; npm ci; npm run build
 $env:DAW_MCP_LIVE = "1"; npm run test:live      # DAW_LIVE_TRACK=<n> to pick the track
 ```
 
-Verified by hand (2026-12-11, Windows 11 + Bitwig 6.1.10; there is no save/open tool, so the
-project is saved with Ctrl+S in Bitwig): a clip with 3 notes survives save, close and reopen
+Verified by hand (2026-12-11, Windows 11 + Bitwig 6.1.10; saved with Ctrl+S, before `save_project` existed; there is still no open-project tool): a clip with 3 notes survives save, close and reopen
 (same notes, name and track list), and with the DAW closed mid-session the MCP server returns an
 error and reconnects by itself ~3 s after Bitwig is back (the first reads during project load can
 be transient/partial: wait for the project to finish loading). Not covered: unrelated project
@@ -260,7 +259,7 @@ batch_set_notes({daw: "bitwig", notes: [[0, 60, 100, 0.5]]})
 | Category       | Tools                                                                                                                                              |
 |----------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
 | Discovery      | `get_daws` - check connected DAWs and default                                                                                                      |
-| Project        | `get_project_info`                                                                                                                                 |
+| Project        | `get_project_info`, `save_project` (Bitwig only, runs the Save action)                                                                             |
 | Tracks         | `list_tracks`                                                                                                                                      |
 | Clips          | `batch_list_clips`, `batch_create_clips`, `batch_delete_clips`, `set_clip_length`                                                                  |
 | Devices        | `list_devices`, `select_device`, `get_device_parameters`, `set_device_parameter`, `delete_device`, `list_parameter_pages`, `select_parameter_page` |
