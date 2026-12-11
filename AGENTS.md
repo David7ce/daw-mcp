@@ -55,6 +55,28 @@ python tests/test_ableton_device_handler.py -v
 python tests/test_ableton_clip_handler.py -v
 ```
 
+### Live test (real Bitwig/Ableton, manual)
+
+`mcp-server/scripts/live-smoke.mjs` talks to a running DAW through the built MCP server
+(stdio). **Open an empty, disposable project first**: it creates two clips in slots 1-2 of
+the first Instrument track, checks insert/readback, modify, delete-one-note, an untouched
+neighbour clip and the no-overwrite guard, then deletes both clips. Verified on Windows 11 +
+Bitwig 6.1.10 (11/11 checks).
+
+```powershell
+cd mcp-server; npm ci; npm run build
+$env:DAW_MCP_LIVE = "1"; npm run test:live      # DAW_LIVE_TRACK=<n> to pick the track
+```
+
+Not covered (no tool or manual): save/reopen of the project, closing the DAW mid-session
+(the client reports the closed connection and reconnects on the next call), unrelated
+project data beyond the neighbour clip.
+
+**Found by the live test (Bitwig):** re-writing an existing note with `batch_set_notes` using
+a *shorter* duration does not replace it: the tail of the old note stays as an extra note.
+Edit existing notes with `batch_set_note_properties` instead (clean, verified). That tool is
+disabled by default and hidden from the tool list, but the server still accepts the call.
+
 ## Release Build
 
 Creates a distributable ZIP with all components:
