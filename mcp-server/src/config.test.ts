@@ -38,3 +38,8 @@ test('getStepSize follows stepSize = 4 / gridResolution', () => {
   config.gridResolution = 32;
   assert.equal(getStepSize(config), 0.125); // 1/32nd note
 });
+
+test('list_actions is a discovery aid: disabled by default, enabled on request', () => {
+  assert.equal(isToolEnabled(fakeConfig(), 'list_actions'), false);
+  assert.equal(isToolEnabled(fakeConfig({ list_actions: true }), 'list_actions'), true);
+});

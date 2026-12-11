@@ -115,7 +115,8 @@ export function loadConfig(): Config {
  * These are OPT (optional) tools - useful but not essential for core workflows.
  */
 const DEFAULT_DISABLED_TOOLS = [
-  'batch_move_notes',         // Rarely needed - producer adjusts timing manually
+  'list_actions',             // Discovery aid for Bitwig's action list
+  'batch_move_notes',        // Rarely needed - producer adjusts timing manually
   'batch_set_note_properties', // MPE properties - producer handles nuanced control
   'transpose_clip',           // Optional convenience
   'transpose_range',          // Specific use case
