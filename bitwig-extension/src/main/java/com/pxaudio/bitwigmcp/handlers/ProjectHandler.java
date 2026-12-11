@@ -23,6 +23,10 @@ public class ProjectHandler {
                 return getProjectInfo();
             case "save":
                 return saveProject();
+            case "listActions":
+                return listActions();
+            case "masterRecording":
+                return masterRecording(params);
             default:
                 throw new IllegalArgumentException("Unknown project action: " + action);
         }
@@ -44,6 +48,55 @@ public class ProjectHandler {
         JsonObject result = new JsonObject();
         result.addProperty("success", true);
         result.addProperty("requested", true);
+        return result;
+    }
+
+    /**
+     * Start or stop Bitwig's Master Recording (records the main output to an audio file,
+     * in real time) through its public actions. Only these two actions are reachable here.
+     *
+     * @param params: action = "start" | "stop"
+     */
+    private JsonElement masterRecording(JsonObject params) {
+        String what = params.has("action") ? params.get("action").getAsString() : "";
+        String actionId;
+        switch (what) {
+            case "start":
+                actionId = "start_master_recording";
+                break;
+            case "stop":
+                actionId = "stop_master_recording";
+                break;
+            default:
+                throw new IllegalArgumentException("masterRecording action must be 'start' or 'stop'");
+        }
+        Action action = extension.getApplication().getAction(actionId);
+        if (action == null) {
+            throw new IllegalStateException("This Bitwig version has no '" + actionId + "' action");
+        }
+        action.invoke();
+
+        JsonObject result = new JsonObject();
+        result.addProperty("success", true);
+        result.addProperty("requested", what);
+        return result;
+    }
+
+    /** Read-only: every action Bitwig's public API exposes (id, name, category). */
+    private JsonElement listActions() {
+        JsonArray actions = new JsonArray();
+        for (Action action : extension.getApplication().getActions()) {
+            JsonObject entry = new JsonObject();
+            entry.addProperty("id", action.getId());
+            entry.addProperty("name", action.getName());
+            ActionCategory category = action.getCategory();
+            entry.addProperty("category", category == null ? "" : category.getName());
+            actions.add(entry);
+        }
+
+        JsonObject result = new JsonObject();
+        result.addProperty("count", actions.size());
+        result.add("actions", actions);
         return result;
     }
 

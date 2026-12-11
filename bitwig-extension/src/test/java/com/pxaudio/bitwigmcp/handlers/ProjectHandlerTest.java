@@ -116,4 +116,55 @@ class ProjectHandlerTest {
 
         assertTrue(error.getMessage().contains("Save"));
     }
-}
+
+    @Test
+    void listActions_returnsIdNameAndCategoryOfEveryAction() {
+        Application application = mock(Application.class);
+        Action action = mock(Action.class);
+        ActionCategory category = mock(ActionCategory.class);
+        when(action.getId()).thenReturn("Save");
+        when(action.getName()).thenReturn("Save");
+        when(action.getCategory()).thenReturn(category);
+        when(category.getName()).thenReturn("File");
+        when(extension.getApplication()).thenReturn(application);
+        when(application.getActions()).thenReturn(new Action[] { action });
+
+        JsonObject result = handler.handle("listActions", new JsonObject()).getAsJsonObject();
+
+        assertEquals(1, result.get("count").getAsInt());
+        JsonObject first = result.getAsJsonArray("actions").get(0).getAsJsonObject();
+        assertEquals("Save", first.get("id").getAsString());
+        assertEquals("File", first.get("category").getAsString());
+    }
+
+    @Test
+    void masterRecording_mapsStartAndStopToTheirActions() {
+        Application application = mock(Application.class);
+        Action start = mock(Action.class);
+        Action stop = mock(Action.class);
+        when(extension.getApplication()).thenReturn(application);
+        when(application.getAction("start_master_recording")).thenReturn(start);
+        when(application.getAction("stop_master_recording")).thenReturn(stop);
+
+        JsonObject startParams = new JsonObject();
+        startParams.addProperty("action", "start");
+        handler.handle("masterRecording", startParams);
+        JsonObject stopParams = new JsonObject();
+        stopParams.addProperty("action", "stop");
+        handler.handle("masterRecording", stopParams);
+
+        verify(start).invoke();
+        verify(stop).invoke();
+    }
+
+    @Test
+    void masterRecording_rejectsAnyOtherActionWithoutInvokingAnything() {
+        Application application = mock(Application.class);
+        when(extension.getApplication()).thenReturn(application);
+        JsonObject params = new JsonObject();
+        params.addProperty("action", "delete");
+
+        assertThrows(IllegalArgumentException.class, () -> handler.handle("masterRecording", params));
+
+        verify(application, never()).getAction(anyString());
+    }}

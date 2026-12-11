@@ -50,6 +50,21 @@ export function createToolDefinitions(config: Config): Tool[] {
         required: []
       }
     },
+    {
+      name: 'list_actions',
+      description: 'List every Bitwig action the public API exposes (id, name, category). Bitwig only, read-only; disabled by default, a discovery aid.',
+      inputSchema: { type: 'object', properties: { ...dawParam }, required: [] }
+    },
+    {
+      name: 'master_recording',
+      description: 'Start or stop Bitwig\'s Master Recording: records the main output (real time) to an audio file Bitwig writes itself. Bitwig only. ' +
+        'Typical use: master_recording start, launch_clip, wait for the clip to finish, stop_clip, master_recording stop. Reports that it was requested; find the file in Bitwig\'s recordings folder.',
+      inputSchema: {
+        type: 'object',
+        properties: { ...dawParam, action: { type: 'string', enum: ['start', 'stop'], description: 'start or stop the master recording' } },
+        required: ['action']
+      }
+    },
     // Transport tools
     {
       name: 'transport_play',
