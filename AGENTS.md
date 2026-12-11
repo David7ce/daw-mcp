@@ -76,8 +76,9 @@ project data beyond the neighbour clip.
 a *shorter* duration used to leave the tail of the old note as an extra note. `ClipHandler.setNote`
 now clears the step before writing (unit-tested, and the live check "modify one note via
 batch_set_notes, no stray tail" passes with the rebuilt extension, 11/11 on Windows 11 + Bitwig
-6.1.10). Builds older than commit b2c0282 still show the tail; there, atch_set_note_properties's
-edits are clean. That tool is disabled by default and hidden from the tool list, but the server still accepts the call.
+6.1.10). Builds older than commit b2c0282 still show the tail; there, `batch_set_note_properties`
+edits cleanly. That tool is disabled by default and hidden from the tool list, but the server
+still accepts the call.
 
 ## Release Build
 
