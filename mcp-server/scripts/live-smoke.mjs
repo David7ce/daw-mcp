@@ -4,9 +4,11 @@
 //   cd mcp-server && npm run build
 //   DAW_MCP_LIVE=1 npm run test:live            (PowerShell: $env:DAW_MCP_LIVE=1; npm run test:live)
 //
-// Optional: DAW_LIVE_TRACK=<1-based track index> (default: first Instrument track), DAW_LIVE_DAW=bitwig|ableton.
+// Optional: DAW_LIVE_TRACK=<1-based track index> (default: first Instrument track), DAW_LIVE_DAW=bitwig|ableton,
+// DAW_LIVE_PROJECT=<path of the open .bwproject> to also check save_project writes the file.
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import fs from "node:fs";
 
 if (process.env.DAW_MCP_LIVE !== "1") {
   console.error("Refusing to run: set DAW_MCP_LIVE=1 and open an empty, disposable project first.");
@@ -94,6 +96,17 @@ try {
       await new Promise((resolve) => setTimeout(resolve, 500));
     }
     check("cleanup: test clips removed", !JSON.stringify(left.data).includes("live-smoke"), left.text.slice(0, 200));
+  }
+  if (process.env.DAW_LIVE_PROJECT) {
+    // Optional: DAW_LIVE_PROJECT=<path to the open project's .bwproject file> checks that save_project really writes it.
+    const before = fs.statSync(process.env.DAW_LIVE_PROJECT).mtimeMs;
+    const saved = await call("save_project");
+    let after = before;
+    for (let attempt = 0; attempt < 10 && after === before; attempt++) {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      after = fs.statSync(process.env.DAW_LIVE_PROJECT).mtimeMs;
+    }
+    check("save_project writes the project file", saved.data?.success === true && after > before, saved.text.slice(0, 200));
   }
   await client.close();
 }

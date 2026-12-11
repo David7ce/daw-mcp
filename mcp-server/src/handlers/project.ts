@@ -53,6 +53,17 @@ export async function handleGetDaws(
 /**
  * Handle get_project_info - get BPM, time signature, etc.
  */
+export async function handleSaveProject(ctx: HandlerContext): Promise<ToolResult> {
+  const { dawManager, daw } = ctx;
+
+  try {
+    const result = await dawManager.send('project.save', {}, daw);
+    return successResult(result);
+  } catch (error) {
+    return errorResult(error instanceof Error ? error.message : String(error));
+  }
+}
+
 export async function handleGetProjectInfo(ctx: HandlerContext): Promise<ToolResult> {
   const { dawManager, daw } = ctx;
 
