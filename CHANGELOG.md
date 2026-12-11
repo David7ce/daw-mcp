@@ -4,6 +4,7 @@
 
 - **Added** `save_project` (`project.save`): runs Bitwig's public Save action. Requested, not confirmed (no completion signal).
 - **Fixed** `setNote` leaving the old note's tail when a shorter note was written over it (clears the step first).
+- **Added** `master_recording` (start/stop Bitwig's Master Recording: real-time WAV of the main output, verified live) and `list_actions` (discovery, disabled by default).
 - **Added** `npm run test:live` (`mcp-server/scripts/live-smoke.mjs`), a manual live test against a running DAW; 12/12 on Windows 11 + Bitwig 6.1.10.
 
 ## 2026-08-20, fixed a real crash found via real-audio transcription, full audio2score-mcp pipeline verified live

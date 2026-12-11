@@ -61,7 +61,7 @@ python tests/test_ableton_clip_handler.py -v
 (stdio). **Open an empty, disposable project first**: it creates two clips in slots 1-2 of
 the first Instrument track, checks insert/readback, modify, delete-one-note, an untouched
 neighbour clip and the no-overwrite guard, then deletes both clips. Verified on Windows 11 +
-Bitwig 6.1.10 (11/11 checks, 12/12 with `DAW_LIVE_PROJECT=<path of the open .bwproject>`, which also checks that `save_project` writes the file).
+Bitwig 6.1.10 (11/11 checks, 12/12 with `DAW_LIVE_PROJECT=<path of the open .bwproject>`, which also checks that `save_project` writes the file; 13/13 adding `DAW_LIVE_RENDER=1` and `DAW_LIVE_TRACK=<a track with a sounding instrument>`, which is audible: it plays a 4-note clip for ~5 s and checks the Master Recording WAV is non-silent).
 
 ```powershell
 cd mcp-server; npm ci; npm run build
@@ -85,6 +85,16 @@ batch_set_notes, no stray tail" passes with the rebuilt extension, 11/11 on Wind
 6.1.10). Builds older than commit b2c0282 still show the tail; there, `batch_set_note_properties`
 edits cleanly. That tool is disabled by default and hidden from the tool list, but the server
 still accepts the call.
+
+### Rendering audio (Windows, public API)
+
+`master_recording` start/stop runs Bitwig's own Master Recording (real time, 24-bit/48 kHz WAV,
+written to `<project folder>\master-recordings\<project> - <date time>.wav`). Verified live: 4-note
+Polysynth clip, file non-silent (peak about -22 dBFS). Flow: `master_recording start`, `launch_clip`,
+wait the clip length plus the release tail, `stop_clip`, `master_recording stop`. It cannot render
+faster than real time, and it records the whole master output. Offline export (`export.audio`) is
+a private bitwig-agent feature and is not available here. `batch_create_clips` + notes + this give the
+compose, render, analyze loop; analysis is done outside (e.g. Python + numpy).
 
 ## Release Build
 
@@ -259,7 +269,7 @@ batch_set_notes({daw: "bitwig", notes: [[0, 60, 100, 0.5]]})
 | Category       | Tools                                                                                                                                              |
 |----------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
 | Discovery      | `get_daws` - check connected DAWs and default                                                                                                      |
-| Project        | `get_project_info`, `save_project` (Bitwig only, runs the Save action)                                                                             |
+| Project        | `get_project_info`, `save_project`, `master_recording` (Bitwig only: Save action, Master Recording start/stop)                                |
 | Tracks         | `list_tracks`                                                                                                                                      |
 | Clips          | `batch_list_clips`, `batch_create_clips`, `batch_delete_clips`, `set_clip_length`                                                                  |
 | Devices        | `list_devices`, `select_device`, `get_device_parameters`, `set_device_parameter`, `delete_device`, `list_parameter_pages`, `select_parameter_page` |
@@ -288,6 +298,7 @@ Enable in config with `"tool_name": true`:
 | `browser_select`             | Precise browser filter control                      |
 | `browser_commit`             | Precise browser filter control                      |
 | `browser_cancel`             | Clear a stuck browser popup                         |
+| `list_actions`               | Discovery: the 782 public Bitwig actions (6.1.10)   |
 | `browser_get_state`          | Inspect browser session state                       |
 
 ## Bitwig API Documentation

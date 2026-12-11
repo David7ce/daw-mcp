@@ -9,6 +9,29 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import fs from "node:fs";
+import path from "node:path";
+
+// Peak amplitude (0..1) of a PCM WAV (16/24-bit) or float32 WAV.
+function wavPeak(file) {
+  const buf = fs.readFileSync(file);
+  let at = 12, bits = 16, tag = 1, start = 0, size = 0;
+  while (at + 8 <= buf.length) {
+    const id = buf.toString("ascii", at, at + 4), len = buf.readUInt32LE(at + 4);
+    if (id === "fmt ") { tag = buf.readUInt16LE(at + 8); bits = buf.readUInt16LE(at + 22); }
+    if (id === "data") { start = at + 8; size = Math.min(len, buf.length - start); break; }
+    at += 8 + len + (len & 1);
+  }
+  const bytes = bits / 8;
+  let peak = 0;
+  for (let i = start; i + bytes <= start + size; i += bytes) {
+    let v;
+    if (tag === 3) v = buf.readFloatLE(i);
+    else if (bits === 24) { const raw = buf[i] | (buf[i + 1] << 8) | (buf[i + 2] << 16); v = (raw & 0x800000 ? raw - 0x1000000 : raw) / 8388608; }
+    else v = buf.readInt16LE(i) / 32768;
+    peak = Math.max(peak, Math.abs(v));
+  }
+  return peak;
+}
 
 if (process.env.DAW_MCP_LIVE !== "1") {
   console.error("Refusing to run: set DAW_MCP_LIVE=1 and open an empty, disposable project first.");
@@ -96,6 +119,28 @@ try {
       await new Promise((resolve) => setTimeout(resolve, 500));
     }
     check("cleanup: test clips removed", !JSON.stringify(left.data).includes("live-smoke"), left.text.slice(0, 200));
+  }
+  if (process.env.DAW_LIVE_PROJECT && process.env.DAW_LIVE_RENDER === "1") {
+    // Optional and AUDIBLE: plays a 4-note clip for ~5 s and checks Bitwig's Master Recording wrote a non-silent WAV.
+    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    const dir = path.join(path.dirname(process.env.DAW_LIVE_PROJECT), "master-recordings");
+    const known = new Set(fs.existsSync(dir) ? fs.readdirSync(dir) : []);
+    const pos = { trackIndex: track, slotIndex: 1 };
+    const bpm = (await call("get_project_info")).data?.bpm ?? 110;
+    await call("batch_create_clips", { clips: [{ ...pos, lengthInBeats: 4, name: "live-smoke render" }] });
+    await call("batch_set_notes", { ...pos, notes: [[0, 60, 100, 1], [1, 64, 100, 1], [2, 67, 100, 1], [3, 72, 100, 1]] });
+    await call("master_recording", { action: "start" });
+    await sleep(800);
+    await call("launch_clip", pos);
+    await sleep(Math.round((4 * 60 / bpm) * 1000) + 800);
+    await call("stop_clip", { trackIndex: track });
+    await sleep(1500);
+    await call("master_recording", { action: "stop" });
+    await sleep(2500);
+    await call("batch_delete_clips", { clips: [pos] });
+    const fresh = (fs.existsSync(dir) ? fs.readdirSync(dir) : []).filter((name) => !known.has(name) && name.endsWith(".wav"));
+    const peak = fresh.length ? wavPeak(path.join(dir, fresh[0])) : -Infinity;
+    check("master_recording writes a non-silent WAV", fresh.length === 1 && peak > 0.005, `files=${fresh.length} peak=${peak}`);
   }
   if (process.env.DAW_LIVE_PROJECT) {
     // Optional: DAW_LIVE_PROJECT=<path to the open project's .bwproject file> checks that save_project really writes it.
