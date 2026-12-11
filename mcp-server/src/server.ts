@@ -15,7 +15,7 @@ import { resolveDaw } from './helpers/daw-resolution.js';
 import { HandlerContext, ToolResult, errorResult } from './handlers/types.js';
 
 // Import handlers from domain modules
-import { handleGetDaws, handleGetProjectInfo, handleSaveProject } from './handlers/project.js';
+import { handleGetDaws, handleGetProjectInfo, handleSaveProject, handleListActions, handleMasterRecording } from './handlers/project.js';
 import { handleListTracks, handleBatchCreateTracks, handleBatchSetTrackProperties, handleBatchDeleteTracks } from './handlers/tracks.js';
 import { handleListDevices, handleSelectDevice, handleGetDeviceParameters, handleSetDeviceParameter, handleDeleteDevice, handleListParameterPages, handleSelectParameterPage } from './handlers/device.js';
 import { handleBrowserOpen, handleBrowserSetContentType, handleBrowserSetFilter, handleBrowserGetResults, handleBrowserSelect, handleBrowserCommit, handleBrowserCancel, handleBrowserGetState } from './handlers/browser.js';
@@ -35,6 +35,8 @@ function createToolRegistry(): Map<string, ToolHandler> {
     // Project (get_daws handled separately - doesn't need context)
     ['get_project_info', handleGetProjectInfo],
     ['save_project', handleSaveProject],
+    ['list_actions', handleListActions],
+    ['master_recording', handleMasterRecording],
 
     // Transport
     ['transport_play', handleTransportPlay],

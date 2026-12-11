@@ -64,6 +64,33 @@ export async function handleSaveProject(ctx: HandlerContext): Promise<ToolResult
   }
 }
 
+export async function handleMasterRecording(ctx: HandlerContext): Promise<ToolResult> {
+  const { dawManager, daw, args } = ctx;
+  const action = args.action;
+
+  if (action !== 'start' && action !== 'stop') {
+    return errorResult("master_recording needs action: 'start' or 'stop'");
+  }
+
+  try {
+    const result = await dawManager.send('project.masterRecording', { action }, daw);
+    return successResult(result);
+  } catch (error) {
+    return errorResult(error instanceof Error ? error.message : String(error));
+  }
+}
+
+export async function handleListActions(ctx: HandlerContext): Promise<ToolResult> {
+  const { dawManager, daw } = ctx;
+
+  try {
+    const result = await dawManager.send('project.listActions', {}, daw);
+    return successResult(result);
+  } catch (error) {
+    return errorResult(error instanceof Error ? error.message : String(error));
+  }
+}
+
 export async function handleGetProjectInfo(ctx: HandlerContext): Promise<ToolResult> {
   const { dawManager, daw } = ctx;
 

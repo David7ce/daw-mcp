@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { handleGetDaws, handleGetProjectInfo, handleSaveProject } from './project.js';
+import { handleGetDaws, handleGetProjectInfo, handleSaveProject, handleListActions, handleMasterRecording } from './project.js';
 import type { HandlerContext } from './types.js';
 import type { DAWClientManager } from '../daw-client.js';
 import type { Config } from '../config.js';
@@ -92,4 +92,38 @@ test('save_project surfaces a DAW failure as an error result', async () => {
   const result = await handleSaveProject(ctx);
 
   assert.equal(result.isError, true);
+});
+
+// --- list_actions ---
+
+test('list_actions sends project.listActions and passes the list through', async () => {
+  const manager = { send: async (method: string) => ({ method, count: 1, actions: [{ id: 'Save', name: 'Save', category: 'File' }] }) } as unknown as DAWClientManager;
+  const ctx: HandlerContext = { dawManager: manager, config: fakeConfig(), daw: 'bitwig', args: {} };
+
+  const parsed = textOf(await handleListActions(ctx));
+
+  assert.equal(parsed.method, 'project.listActions');
+  assert.equal(parsed.actions[0].id, 'Save');
+});
+// --- master_recording ---
+
+test('master_recording forwards start/stop to project.masterRecording', async () => {
+  const calls: Array<{ method: string; params: unknown }> = [];
+  const manager = { send: async (method: string, params: unknown) => { calls.push({ method, params }); return { success: true }; } } as unknown as DAWClientManager;
+  const ctx: HandlerContext = { dawManager: manager, config: fakeConfig(), daw: 'bitwig', args: { action: 'start' } };
+
+  await handleMasterRecording(ctx);
+
+  assert.deepEqual(calls, [{ method: 'project.masterRecording', params: { action: 'start' } }]);
+});
+
+test('master_recording rejects anything but start/stop without calling the DAW', async () => {
+  let called = false;
+  const manager = { send: async () => { called = true; return {}; } } as unknown as DAWClientManager;
+  const ctx: HandlerContext = { dawManager: manager, config: fakeConfig(), daw: 'bitwig', args: { action: 'delete' } };
+
+  const result = await handleMasterRecording(ctx);
+
+  assert.equal(result.isError, true);
+  assert.equal(called, false);
 });
