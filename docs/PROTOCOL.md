@@ -1,4 +1,16 @@
 
+#### `project.listActions`
+
+Bitwig only, read-only. Every action the public API exposes (`count`, `actions`: `id`, `name`, `category`); 782 on Bitwig 6.1.10.
+
+---
+
+#### `project.masterRecording`
+
+Bitwig only. **Params:** `action`: `start` or `stop`. Runs Bitwig's `start_master_recording` / `stop_master_recording` actions (no other action is reachable). **Result:** `{"success": true, "requested": "start"}`. The WAV goes to `<project folder>\master-recordings\`.
+
+---
+
 #### `project.save`
 
 Bitwig only. Runs Bitwig's own `Save` action (the same as Ctrl+S).
