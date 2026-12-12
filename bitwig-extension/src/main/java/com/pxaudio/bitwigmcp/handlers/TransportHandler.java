@@ -31,6 +31,11 @@ public class TransportHandler {
                 return toggleRecord();
             case "setPosition":
                 return setPosition(params);
+            case "disarmAll":
+                return disarmAll();
+            case "returnToArrangement":
+                extension.getTransport().returnToArrangement();
+                return successResponse();
             case "getStatus":
                 return getStatus();
             default:
@@ -70,6 +75,18 @@ public class TransportHandler {
 
         double beats = params.get("beats").getAsDouble();
         extension.getTransport().setPosition(beats);
+        return successResponse();
+    }
+
+    /** So arranger recording captures launched clips, not live input on an armed track. */
+    private JsonElement disarmAll() {
+        TrackBank bank = extension.getTrackBank();
+        for (int i = 0; i < bank.getSizeOfBank(); i++) {
+            Track track = bank.getItemAt(i);
+            if (track.exists().get()) {
+                track.arm().set(false);
+            }
+        }
         return successResponse();
     }
 

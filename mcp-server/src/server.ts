@@ -25,6 +25,7 @@ import { handleTransportPlay, handleTransportStop } from './handlers/transport.j
 import { handleBatchGetNotes, handleBatchSetNotes, handleBatchClearNotes, handleBatchMoveNotes, handleBatchSetNoteProperties, handleTransposeClip, handleTransposeRange } from './handlers/notes.js';
 import { handleGetClipStats } from './handlers/analysis.js';
 import { handleBatchCreateEuclidPattern } from './handlers/euclid.js';
+import { handlePlayScenes } from './handlers/arrangement.js';
 
 /** Handler type for tools that need HandlerContext */
 type ToolHandler = (ctx: HandlerContext) => Promise<ToolResult>;
@@ -39,6 +40,7 @@ function createToolRegistry(): Map<string, ToolHandler> {
     ['master_recording', handleMasterRecording],
     ['set_tempo', handleSetTempo],
     ['insert_file', handleInsertFile],
+    ['play_scenes', handlePlayScenes],
 
     // Transport
     ['transport_play', handleTransportPlay],

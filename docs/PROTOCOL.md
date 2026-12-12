@@ -499,6 +499,10 @@ Bitwig only. Puts a file into a launcher slot, replacing what is there. Errors p
 
 Bitwig only. **Params:** `{"bpm": 174}` (20 to 666). **Result:** `{"success": true}`
 
+#### `transport.disarmAll`, `transport.returnToArrangement`
+
+Bitwig only, no params. Used by the `play_scenes` tool. **Result:** `{"success": true}`
+
 #### `clip.setLoop`
 
 Bitwig only. Turns the loop of the cursor clip on or off; off means a launched clip plays once.

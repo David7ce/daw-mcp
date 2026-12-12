@@ -80,6 +80,32 @@ export function createToolDefinitions(config: Config): Tool[] {
       }
     },
     {
+      name: 'play_scenes',
+      description: 'Bitwig only. Play scenes one after another, on the bar (4/4), and return when the last one ends (real time). recordMaster writes a WAV of the main output. recordArranger records the performance into the arranger timeline FROM THE START, overwriting what is there.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          ...dawParam,
+          scenes: {
+            type: 'array',
+            description: 'Sections in playing order',
+            items: {
+              type: 'object',
+              properties: {
+                scene: { type: 'integer', description: 'Scene number, 1-based' },
+                bars: { type: 'integer', description: 'How long to stay on it' }
+              },
+              required: ['scene', 'bars']
+            }
+          },
+          recordMaster: { type: 'boolean', description: 'Record a WAV. Default false.' },
+          recordArranger: { type: 'boolean', description: 'Record into the timeline. Default false.' },
+          tailSeconds: { type: 'number', description: 'Extra WAV time for reverb tails. Default 3.' }
+        },
+        required: ['scenes']
+      }
+    },
+    {
       name: 'master_recording',
       description: 'Start or stop Bitwig\'s Master Recording: records the main output (real time) to an audio file Bitwig writes itself. Bitwig only. ' +
         'Typical use: master_recording start, launch_clip, wait for the clip to finish, stop_clip, master_recording stop. Reports that it was requested: confirm with isMasterRecording from get_project_info; find the file in Bitwig\'s recordings folder.',
