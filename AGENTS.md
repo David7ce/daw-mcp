@@ -472,13 +472,9 @@ untested write paths.
 
 `browser_set_content_type` is kept only as a diagnostic; it does not work.
 
-**Preset loading is not currently achievable** through the Bitwig Controller
-API. All three documented routes were tested against a running instance and
-all three are dead: the popup browser cannot switch to a preset content type,
-the legacy `Browser` API never instantiates, and `Device.switchToNextPreset()`
-is deprecated and inert. `load_preset`, `next_preset` and `previous_preset`
-were removed rather than shipped as tools that silently do nothing. Revisit
-only if a future Bitwig release changes one of the three rows above.
+**Preset switching through those three routes does not work**, so there is no `load_preset`,
+`next_preset` or `previous_preset`. Loading a preset *by name* does work: `load_device` picks it
+from the popup browser like a device (checked 2026-12-12). See `docs/CAPABILITIES.md`.
 
 **Examples:**
 ```typescript
