@@ -271,9 +271,9 @@ batch_set_notes({daw: "bitwig", notes: [[0, 60, 100, 0.5]]})
 | Category       | Tools                                                                                                                                              |
 |----------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
 | Discovery      | `get_daws` - check connected DAWs and default                                                                                                      |
-| Project        | `get_project_info`, `save_project`, `master_recording` (Bitwig only: Save action, Master Recording start/stop)                                |
+| Project        | `get_project_info`, `save_project`, `master_recording`, `set_tempo` (last three Bitwig only)                                                      |
 | Tracks         | `list_tracks`                                                                                                                                      |
-| Clips          | `batch_list_clips`, `batch_create_clips`, `batch_delete_clips`, `set_clip_length`                                                                  |
+| Clips          | `batch_list_clips`, `batch_create_clips`, `batch_delete_clips`, `set_clip_length`, `insert_file`, `play_scenes` (last two Bitwig only)              |
 | Devices        | `list_devices`, `select_device`, `get_device_parameters`, `set_device_parameter`, `delete_device`, `list_parameter_pages`, `select_parameter_page` |
 | Device Loading | `load_device`, `search_browser`                                                                                                                    |
 | MIDI Notes     | `batch_get_notes`, `batch_set_notes`, `batch_clear_notes`                                                                                          |
