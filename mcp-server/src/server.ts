@@ -15,12 +15,12 @@ import { resolveDaw } from './helpers/daw-resolution.js';
 import { HandlerContext, ToolResult, errorResult } from './handlers/types.js';
 
 // Import handlers from domain modules
-import { handleGetDaws, handleGetProjectInfo, handleSaveProject, handleListActions, handleMasterRecording } from './handlers/project.js';
+import { handleGetDaws, handleGetProjectInfo, handleSaveProject, handleListActions, handleMasterRecording, handleSetTempo } from './handlers/project.js';
 import { handleListTracks, handleBatchCreateTracks, handleBatchSetTrackProperties, handleBatchDeleteTracks } from './handlers/tracks.js';
 import { handleListDevices, handleSelectDevice, handleGetDeviceParameters, handleSetDeviceParameter, handleDeleteDevice, handleListParameterPages, handleSelectParameterPage } from './handlers/device.js';
 import { handleBrowserOpen, handleBrowserSetContentType, handleBrowserSetFilter, handleBrowserGetResults, handleBrowserSelect, handleBrowserCommit, handleBrowserCancel, handleBrowserGetState } from './handlers/browser.js';
 import { handleLoadDevice, handleSearchBrowser } from './handlers/browser-load.js';
-import { handleBatchListClips, handleBatchCreateClips, handleBatchDeleteClips, handleSetClipLength, handleLaunchClip, handleStopClip, handleLaunchScene, handleStopAllClips } from './handlers/clips.js';
+import { handleBatchListClips, handleBatchCreateClips, handleBatchDeleteClips, handleSetClipLength, handleLaunchClip, handleStopClip, handleLaunchScene, handleStopAllClips, handleInsertFile } from './handlers/clips.js';
 import { handleTransportPlay, handleTransportStop } from './handlers/transport.js';
 import { handleBatchGetNotes, handleBatchSetNotes, handleBatchClearNotes, handleBatchMoveNotes, handleBatchSetNoteProperties, handleTransposeClip, handleTransposeRange } from './handlers/notes.js';
 import { handleGetClipStats } from './handlers/analysis.js';
@@ -37,6 +37,8 @@ function createToolRegistry(): Map<string, ToolHandler> {
     ['save_project', handleSaveProject],
     ['list_actions', handleListActions],
     ['master_recording', handleMasterRecording],
+    ['set_tempo', handleSetTempo],
+    ['insert_file', handleInsertFile],
 
     // Transport
     ['transport_play', handleTransportPlay],

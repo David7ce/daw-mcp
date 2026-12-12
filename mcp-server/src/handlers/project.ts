@@ -101,3 +101,19 @@ export async function handleGetProjectInfo(ctx: HandlerContext): Promise<ToolRes
     return errorResult(error instanceof Error ? error.message : String(error));
   }
 }
+
+export async function handleSetTempo(ctx: HandlerContext): Promise<ToolResult> {
+  const { dawManager, daw, args } = ctx;
+  const bpm = args.bpm;
+
+  if (typeof bpm !== 'number' || !(bpm >= 20 && bpm <= 666)) {
+    return errorResult('set_tempo needs bpm between 20 and 666');
+  }
+
+  try {
+    await dawManager.send('project.setTempo', { bpm }, daw);
+    return successResult({ success: true });
+  } catch (error) {
+    return errorResult(error instanceof Error ? error.message : String(error));
+  }
+}

@@ -489,6 +489,16 @@ Set clip name.
 
 **Result:** `{"success": true}`
 
+#### `clip.insertFile`
+
+Bitwig only. Puts a file into a launcher slot, replacing what is there. Errors past the last scene.
+
+**Params:** `{"trackIndex": 0, "slotIndex": 0, "path": "C:\\loops\\a.wav"}`. **Result:** `{"success": true}`
+
+#### `project.setTempo`
+
+Bitwig only. **Params:** `{"bpm": 174}` (20 to 666). **Result:** `{"success": true}`
+
 #### `clip.setLoop`
 
 Bitwig only. Turns the loop of the cursor clip on or off; off means a launched clip plays once.

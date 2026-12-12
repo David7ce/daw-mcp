@@ -94,6 +94,8 @@ public class ClipHandler {
                 return transposeClip(params);
             case "setLength":
                 return setClipLength(params);
+            case "insertFile":
+                return insertFile(params);
             case "setLoop":
                 return setClipLoop(params);
 
@@ -183,6 +185,32 @@ public class ClipHandler {
         }
 
         track.createNewLauncherClip(slotIndex, lengthInBeats);
+        return successResponse();
+    }
+
+    /**
+     * Put an audio, MIDI or clip file into a launcher slot, replacing what is there.
+     * The MCP server is the one that refuses occupied slots.
+     */
+    private JsonElement insertFile(JsonObject params) {
+        int trackIndex = params.get("trackIndex").getAsInt();
+        int slotIndex = params.get("slotIndex").getAsInt();
+        String path = params.get("path").getAsString();
+
+        Track track = extension.getTrackBank().getItemAt(trackIndex);
+        if (!track.exists().get()) {
+            throw new IllegalArgumentException("Track does not exist at index: " + trackIndex);
+        }
+        if (!java.nio.file.Files.isRegularFile(java.nio.file.Paths.get(path))) {
+            throw new IllegalArgumentException("No such file: " + path);
+        }
+
+        // Past the last scene Bitwig drops the file without an error.
+        if (slotIndex >= extension.getSceneCount()) {
+            throw new IllegalArgumentException("The project has " + extension.getSceneCount() + " scenes; create more first");
+        }
+
+        track.clipLauncherSlotBank().getItemAt(slotIndex).replaceInsertionPoint().insertFile(path);
         return successResponse();
     }
 

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { handleBatchListClips, handleBatchCreateClips, handleBatchDeleteClips, handleSetClipLength } from './clips.js';
+import { handleBatchListClips, handleBatchCreateClips, handleBatchDeleteClips, handleSetClipLength, handleInsertFile } from './clips.js';
 import type { HandlerContext } from './types.js';
 import type { DAWClientManager } from '../daw-client.js';
 import type { Config } from '../config.js';
@@ -277,4 +277,20 @@ test('set_clip_length with neither length nor loop is refused without calling th
 
   assert.equal(result.isError, true);
   assert.equal(calls.length, 0);
+});
+
+test('insert_file refuses an occupied slot unless overwrite is set', async () => {
+  const { manager, calls } = fakeDawManager({ 'clip.hasContent': { hasContent: true } });
+  const result = await handleInsertFile(baseCtx(manager, { trackIndex: 2, slotIndex: 1, path: 'C:/a.wav' }));
+
+  assert.equal(result.isError, true);
+  assert.equal(calls.some(c => c.method === 'clip.insertFile'), false);
+});
+
+test('insert_file sends zero-based indices and the path', async () => {
+  const { manager, calls } = fakeDawManager({ 'clip.hasContent': { hasContent: false }, 'clip.insertFile': { success: true } });
+  const result = await handleInsertFile(baseCtx(manager, { trackIndex: 2, slotIndex: 3, path: 'C:/a.wav' }));
+
+  assert.equal(result.isError, undefined);
+  assert.deepEqual(calls.find(c => c.method === 'clip.insertFile')!.params, { trackIndex: 1, slotIndex: 2, path: 'C:/a.wav' });
 });

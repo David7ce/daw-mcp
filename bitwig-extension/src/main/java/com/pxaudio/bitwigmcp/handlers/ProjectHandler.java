@@ -25,6 +25,8 @@ public class ProjectHandler {
                 return saveProject();
             case "listActions":
                 return listActions();
+            case "setTempo":
+                return setTempo(params);
             case "masterRecording":
                 return masterRecording(params);
             default:
@@ -92,6 +94,19 @@ public class ProjectHandler {
         JsonObject result = new JsonObject();
         result.addProperty("count", actions.size());
         result.add("actions", actions);
+        return result;
+    }
+
+    /** Bitwig stores tempo as 0-1 over 20-666 BPM. */
+    private JsonElement setTempo(JsonObject params) {
+        double bpm = params.get("bpm").getAsDouble();
+        if (!(bpm >= 20.0 && bpm <= 666.0)) {
+            throw new IllegalArgumentException("bpm must be between 20 and 666");
+        }
+        extension.getTransport().tempo().value().setImmediately((bpm - 20.0) / (666.0 - 20.0));
+
+        JsonObject result = new JsonObject();
+        result.addProperty("success", true);
         return result;
     }
 

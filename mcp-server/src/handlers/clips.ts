@@ -420,3 +420,32 @@ export async function handleSetClipLength(ctx: HandlerContext): Promise<ToolResu
     return errorResult(error instanceof Error ? error.message : String(error));
   }
 }
+
+const INSERTABLE = /\.(wav|aiff?|flac|mp3|ogg|mid|midi|bwclip)$/i;
+
+/** Put a file (loop, sample, MIDI or .bwclip) into a launcher slot. Bitwig only. */
+export async function handleInsertFile(ctx: HandlerContext): Promise<ToolResult> {
+  const { dawManager, daw, args } = ctx;
+  const trackIndex = args.trackIndex as number | undefined;
+  const slotIndex = args.slotIndex as number | undefined;
+  const path = args.path as string | undefined;
+
+  if (!trackIndex || !slotIndex || !path) {
+    return errorResult('insert_file needs trackIndex, slotIndex and path');
+  }
+  if (!INSERTABLE.test(path)) {
+    return errorResult('insert_file takes wav, aif, flac, mp3, ogg, mid or bwclip files');
+  }
+
+  try {
+    const slot = { trackIndex: trackIndex - 1, slotIndex: slotIndex - 1 };
+    const { hasContent } = await dawManager.send('clip.hasContent', slot, daw) as { hasContent: boolean };
+    if (hasContent && args.overwrite !== true) {
+      return errorResult(`Slot ${slotIndex} on track ${trackIndex} has content. Use overwrite=true to replace.`);
+    }
+    await dawManager.send('clip.insertFile', { ...slot, path }, daw);
+    return successResult({ success: true });
+  } catch (error) {
+    return errorResult(error instanceof Error ? error.message : String(error));
+  }
+}

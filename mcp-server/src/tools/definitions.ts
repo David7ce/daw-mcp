@@ -56,6 +56,30 @@ export function createToolDefinitions(config: Config): Tool[] {
       inputSchema: { type: 'object', properties: { ...dawParam }, required: [] }
     },
     {
+      name: 'set_tempo',
+      description: 'Set the project tempo. Bitwig only. Confirm with get_project_info.',
+      inputSchema: {
+        type: 'object',
+        properties: { ...dawParam, bpm: { type: 'number', description: '20 to 666' } },
+        required: ['bpm']
+      }
+    },
+    {
+      name: 'insert_file',
+      description: 'Put an audio loop, sample, MIDI file or .bwclip into a launcher slot. Bitwig only. Audio goes on an audio track. Fails on an occupied slot unless overwrite=true.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          ...dawParam,
+          trackIndex: { type: 'integer', description: 'Track number, 1-based' },
+          slotIndex: { type: 'integer', description: 'Clip slot number, 1-based' },
+          path: { type: 'string', description: 'Absolute path of the file' },
+          overwrite: { type: 'boolean', description: 'Replace the clip already there. Default false.' }
+        },
+        required: ['trackIndex', 'slotIndex', 'path']
+      }
+    },
+    {
       name: 'master_recording',
       description: 'Start or stop Bitwig\'s Master Recording: records the main output (real time) to an audio file Bitwig writes itself. Bitwig only. ' +
         'Typical use: master_recording start, launch_clip, wait for the clip to finish, stop_clip, master_recording stop. Reports that it was requested: confirm with isMasterRecording from get_project_info; find the file in Bitwig\'s recordings folder.',
