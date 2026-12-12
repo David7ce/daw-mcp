@@ -400,12 +400,21 @@ export async function handleSetClipLength(ctx: HandlerContext): Promise<ToolResu
   const { dawManager, config, daw, args } = ctx;
 
   try {
-    const lengthInBeats = args.lengthInBeats as number;
+    const lengthInBeats = args.lengthInBeats as number | undefined;
+    const loop = args.loop as boolean | undefined;
+    if (lengthInBeats === undefined && loop === undefined) {
+      return errorResult('set_clip_length needs lengthInBeats, loop, or both');
+    }
 
     // Handle optional clip selection
     await selectClipIfNeeded(dawManager, config, daw, args);
 
-    await dawManager.send('clip.setLength', { lengthInBeats }, daw);
+    if (lengthInBeats !== undefined) {
+      await dawManager.send('clip.setLength', { lengthInBeats }, daw);
+    }
+    if (loop !== undefined) {
+      await dawManager.send('clip.setLoop', { enabled: loop }, daw);
+    }
     return successResult({ success: true });
   } catch (error) {
     return errorResult(error instanceof Error ? error.message : String(error));

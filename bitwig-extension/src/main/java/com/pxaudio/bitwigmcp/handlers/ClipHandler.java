@@ -94,6 +94,8 @@ public class ClipHandler {
                 return transposeClip(params);
             case "setLength":
                 return setClipLength(params);
+            case "setLoop":
+                return setClipLoop(params);
 
             // NoteStep property modifications
             case "setNoteVelocity":
@@ -418,6 +420,14 @@ public class ClipHandler {
     private JsonElement setClipLength(JsonObject params) {
         double lengthInBeats = params.get("lengthInBeats").getAsDouble();
         getClip().getLoopLength().set(lengthInBeats);
+        return successResponse();
+    }
+
+    /**
+     * Turn the clip's loop on or off. With it off a launched clip plays once.
+     */
+    private JsonElement setClipLoop(JsonObject params) {
+        getClip().isLoopEnabled().set(params.get("enabled").getAsBoolean());
         return successResponse();
     }
 

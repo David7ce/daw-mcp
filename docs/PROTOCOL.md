@@ -489,6 +489,12 @@ Set clip name.
 
 **Result:** `{"success": true}`
 
+#### `clip.setLoop`
+
+Bitwig only. Turns the loop of the cursor clip on or off; off means a launched clip plays once.
+
+**Params:** `{"enabled": false}`. **Result:** `{"success": true}`
+
 #### `clip.setLength`
 
 Set clip length.

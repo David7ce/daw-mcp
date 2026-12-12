@@ -305,16 +305,17 @@ export function createToolDefinitions(config: Config): Tool[] {
     },
     {
       name: 'set_clip_length',
-      description: 'Set the length of a clip. Works on the clip currently selected in DAW\'s UI by default. Provide trackIndex/slotIndex to target a specific clip (adds brief selection delay).',
+      description: 'Set the length of a clip, and/or (Bitwig only) turn its loop on or off so it plays once. Works on the clip currently selected in DAW\'s UI by default. Provide trackIndex/slotIndex to target a specific clip (adds brief selection delay).',
       inputSchema: {
         type: 'object',
         properties: {
           ...dawParam,
           trackIndex: { type: 'integer', description: 'Track number, 1-based (optional - uses DAW UI selection if omitted)' },
           slotIndex: { type: 'integer', description: 'Clip slot number, 1-based (optional - uses DAW UI selection if omitted)' },
-          lengthInBeats: { type: 'number', description: 'Clip length in beats' }
+          lengthInBeats: { type: 'number', description: 'Clip length in beats' },
+          loop: { type: 'boolean', description: 'Bitwig only. false: the launched clip plays once. Give lengthInBeats, loop, or both.' }
         },
-        required: ['lengthInBeats']
+        required: []
       }
     },
 

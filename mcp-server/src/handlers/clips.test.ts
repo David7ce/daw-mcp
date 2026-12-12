@@ -258,3 +258,23 @@ test('set_clip_length with cursor selection skips the select step entirely', asy
   assert.equal(calls.some(c => c.method === 'clip.select'), false);
   assert.equal(calls.find(c => c.method === 'clip.setLength')!.params!.lengthInBeats, 8);
 });
+
+test('set_clip_length with only loop sets the loop and leaves the length alone', async () => {
+  const { manager, calls } = fakeDawManager({
+    'clip.getSelection': { trackIndex: 0, slotIndex: 0 },
+    'clip.setLoop': { success: true },
+  });
+  const result = await handleSetClipLength(baseCtx(manager, { loop: false }));
+
+  assert.equal(result.isError, undefined);
+  assert.equal(calls.some(c => c.method === 'clip.setLength'), false);
+  assert.equal(calls.find(c => c.method === 'clip.setLoop')!.params!.enabled, false);
+});
+
+test('set_clip_length with neither length nor loop is refused without calling the DAW', async () => {
+  const { manager, calls } = fakeDawManager({});
+  const result = await handleSetClipLength(baseCtx(manager, {}));
+
+  assert.equal(result.isError, true);
+  assert.equal(calls.length, 0);
+});

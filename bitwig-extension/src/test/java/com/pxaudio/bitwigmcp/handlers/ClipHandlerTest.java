@@ -461,4 +461,16 @@ class ClipHandlerTest {
     void unknownAction_throws() {
         assertThrows(IllegalArgumentException.class, () -> handler.handle("notARealAction", new JsonObject()));
     }
+
+    @Test
+    void setLoop_turnsTheClipLoopOff() {
+        SettableBooleanValue loop = mock(SettableBooleanValue.class);
+        when(cursorClip.isLoopEnabled()).thenReturn(loop);
+        JsonObject params = new JsonObject();
+        params.addProperty("enabled", false);
+
+        handler.handle("setLoop", params);
+
+        verify(loop).set(false);
+    }
 }
