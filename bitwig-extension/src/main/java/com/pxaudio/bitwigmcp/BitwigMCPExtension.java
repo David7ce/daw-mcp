@@ -12,6 +12,7 @@ public class BitwigMCPExtension extends ControllerExtension {
     private MCPServer server;
     private Transport transport;
     private Application application;
+    private MasterRecorder masterRecorder;
     private Arranger arranger;
     private Project project;
     private TrackBank trackBank;
@@ -48,6 +49,7 @@ public class BitwigMCPExtension extends ControllerExtension {
         // Initialize Bitwig API objects
         transport = host.createTransport();
         application = host.createApplication();
+        masterRecorder = host.createMasterRecorder();
         arranger = host.createArranger();
         project = host.getProject();
 
@@ -174,6 +176,8 @@ public class BitwigMCPExtension extends ControllerExtension {
         transport.isPlaying().markInterested();
         transport.isArrangerRecordEnabled().markInterested();
         transport.timeSignature().markInterested();
+        application.projectName().markInterested();
+        masterRecorder.isActive().markInterested();
 
         // Mark track bank values as interested
         for (int i = 0; i < trackBank.getSizeOfBank(); i++) {
@@ -247,6 +251,10 @@ public class BitwigMCPExtension extends ControllerExtension {
 
     public Application getApplication() {
         return application;
+    }
+
+    public MasterRecorder getMasterRecorder() {
+        return masterRecorder;
     }
 
     public Arranger getArranger() {

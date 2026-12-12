@@ -89,7 +89,8 @@ still accepts the call.
 
 ### Rendering audio (Windows, public API)
 
-`master_recording` start/stop runs Bitwig's own Master Recording (real time, 24-bit/48 kHz WAV,
+`master_recording` start/stop drives Bitwig's `MasterRecorder` (API 20, so the extension requires
+it); `get_project_info` reports `isMasterRecording` and `projectName`. It is Bitwig's own Master Recording (real time, 24-bit/48 kHz WAV,
 written to `<project folder>\master-recordings\<project> - <date time>.wav`). Verified live: 4-note
 Polysynth clip, file non-silent (peak about -22 dBFS). Flow: `master_recording start`, `launch_clip`,
 wait the clip length plus the release tail, `stop_clip`, `master_recording stop`. It cannot render

@@ -7,7 +7,7 @@ Bitwig only, read-only. Every action the public API exposes (`count`, `actions`:
 
 #### `project.masterRecording`
 
-Bitwig only. **Params:** `action`: `start` or `stop`. Runs Bitwig's `start_master_recording` / `stop_master_recording` actions (no other action is reachable). **Result:** `{"success": true, "requested": "start"}`. The WAV goes to `<project folder>\master-recordings\`.
+Bitwig only. **Params:** `action`: `start` or `stop`. Calls `start()` / `stop()` on Bitwig's `MasterRecorder` (API 20). The state changes asynchronously: confirm it with `isMasterRecording` from `project.getInfo`. **Result:** `{"success": true, "requested": "start"}`. The WAV goes to `<project folder>\master-recordings\`.
 
 ---
 
@@ -76,14 +76,16 @@ Get project information.
 
 **Params:** none
 
-**Result:**
+**Result** (`projectName` and `isMasterRecording` are Bitwig only):
 ```json
 {
+  "projectName": "test-mcp",
+  "isMasterRecording": false,
   "bpm": 120.0,
-  "timeSignatureNumerator": 4,
-  "timeSignatureDenominator": 4,
+  "timeSignature": "4/4",
   "isPlaying": false,
-  "isRecording": false
+  "isRecording": false,
+  "playbackPosition": 0.0
 }
 ```
 

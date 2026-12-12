@@ -53,28 +53,23 @@ public class ProjectHandler {
 
     /**
      * Start or stop Bitwig's Master Recording (records the main output to an audio file,
-     * in real time) through its public actions. Only these two actions are reachable here.
+     * in real time) through the MasterRecorder API. The state changes asynchronously:
+     * read isMasterRecording from getInfo to confirm it.
      *
      * @param params: action = "start" | "stop"
      */
     private JsonElement masterRecording(JsonObject params) {
         String what = params.has("action") ? params.get("action").getAsString() : "";
-        String actionId;
         switch (what) {
             case "start":
-                actionId = "start_master_recording";
+                extension.getMasterRecorder().start();
                 break;
             case "stop":
-                actionId = "stop_master_recording";
+                extension.getMasterRecorder().stop();
                 break;
             default:
                 throw new IllegalArgumentException("masterRecording action must be 'start' or 'stop'");
         }
-        Action action = extension.getApplication().getAction(actionId);
-        if (action == null) {
-            throw new IllegalStateException("This Bitwig version has no '" + actionId + "' action");
-        }
-        action.invoke();
 
         JsonObject result = new JsonObject();
         result.addProperty("success", true);
@@ -104,6 +99,8 @@ public class ProjectHandler {
         Transport transport = extension.getTransport();
 
         JsonObject result = new JsonObject();
+        result.addProperty("projectName", extension.getApplication().projectName().get());
+        result.addProperty("isMasterRecording", extension.getMasterRecorder().isActive().get());
         // Bitwig tempo is normalized 0-1, representing 20-666 BPM
         double normalizedTempo = transport.tempo().get();
         double bpm = 20.0 + normalizedTempo * (666.0 - 20.0);

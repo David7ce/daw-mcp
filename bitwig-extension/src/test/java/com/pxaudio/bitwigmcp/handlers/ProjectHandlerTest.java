@@ -50,6 +50,33 @@ class ProjectHandlerTest {
         SettableBeatTimeValue pos = mock(SettableBeatTimeValue.class);
         when(pos.get()).thenReturn(position);
         when(transport.getPosition()).thenReturn(pos);
+
+        stubProject("untitled", false);
+    }
+
+    private void stubProject(String projectName, boolean masterRecording) {
+        Application application = mock(Application.class);
+        StringValue name = mock(StringValue.class);
+        when(name.get()).thenReturn(projectName);
+        when(application.projectName()).thenReturn(name);
+        when(extension.getApplication()).thenReturn(application);
+
+        MasterRecorder recorder = mock(MasterRecorder.class);
+        BooleanValue active = mock(BooleanValue.class);
+        when(active.get()).thenReturn(masterRecording);
+        when(recorder.isActive()).thenReturn(active);
+        when(extension.getMasterRecorder()).thenReturn(recorder);
+    }
+
+    @Test
+    void getInfo_reportsProjectNameAndMasterRecordingState() {
+        stubTransport(0.5, "4/4", false, false, 0.0);
+        stubProject("test-mcp", true);
+
+        JsonObject result = handler.handle("getInfo", new JsonObject()).getAsJsonObject();
+
+        assertEquals("test-mcp", result.get("projectName").getAsString());
+        assertTrue(result.get("isMasterRecording").getAsBoolean());
     }
 
     @Test
@@ -138,13 +165,9 @@ class ProjectHandlerTest {
     }
 
     @Test
-    void masterRecording_mapsStartAndStopToTheirActions() {
-        Application application = mock(Application.class);
-        Action start = mock(Action.class);
-        Action stop = mock(Action.class);
-        when(extension.getApplication()).thenReturn(application);
-        when(application.getAction("start_master_recording")).thenReturn(start);
-        when(application.getAction("stop_master_recording")).thenReturn(stop);
+    void masterRecording_startsAndStopsTheRecorder() {
+        MasterRecorder recorder = mock(MasterRecorder.class);
+        when(extension.getMasterRecorder()).thenReturn(recorder);
 
         JsonObject startParams = new JsonObject();
         startParams.addProperty("action", "start");
@@ -153,18 +176,19 @@ class ProjectHandlerTest {
         stopParams.addProperty("action", "stop");
         handler.handle("masterRecording", stopParams);
 
-        verify(start).invoke();
-        verify(stop).invoke();
+        verify(recorder).start();
+        verify(recorder).stop();
     }
 
     @Test
-    void masterRecording_rejectsAnyOtherActionWithoutInvokingAnything() {
-        Application application = mock(Application.class);
-        when(extension.getApplication()).thenReturn(application);
+    void masterRecording_rejectsAnyOtherActionWithoutTouchingTheRecorder() {
+        MasterRecorder recorder = mock(MasterRecorder.class);
+        when(extension.getMasterRecorder()).thenReturn(recorder);
         JsonObject params = new JsonObject();
         params.addProperty("action", "delete");
 
         assertThrows(IllegalArgumentException.class, () -> handler.handle("masterRecording", params));
 
-        verify(application, never()).getAction(anyString());
-    }}
+        verifyNoInteractions(recorder);
+    }
+}

@@ -32,7 +32,7 @@ export function createToolDefinitions(config: Config): Tool[] {
     // Project tools
     {
       name: 'get_project_info',
-      description: 'Get current project information including BPM, time signature, and playback state',
+      description: 'Get current project information including BPM, time signature, and playback state. Bitwig also reports projectName and isMasterRecording.',
       inputSchema: {
         type: 'object',
         properties: { ...dawParam },
@@ -58,7 +58,7 @@ export function createToolDefinitions(config: Config): Tool[] {
     {
       name: 'master_recording',
       description: 'Start or stop Bitwig\'s Master Recording: records the main output (real time) to an audio file Bitwig writes itself. Bitwig only. ' +
-        'Typical use: master_recording start, launch_clip, wait for the clip to finish, stop_clip, master_recording stop. Reports that it was requested; find the file in Bitwig\'s recordings folder.',
+        'Typical use: master_recording start, launch_clip, wait for the clip to finish, stop_clip, master_recording stop. Reports that it was requested: confirm with isMasterRecording from get_project_info; find the file in Bitwig\'s recordings folder.',
       inputSchema: {
         type: 'object',
         properties: { ...dawParam, action: { type: 'string', enum: ['start', 'stop'], description: 'start or stop the master recording' } },
