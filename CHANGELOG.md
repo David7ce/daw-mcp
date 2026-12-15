@@ -67,7 +67,7 @@
 ## 2026-08-19, settle-delay fix deployed and regression-tested live
 
 - Rebuilt (`npm run bundle`), copied to the installed path
-  (`C:\Users\d7\.local\daw-mcp\mcp-server\dist\mcp-server.js`), and killed
+  (`C:\Users\<user>\.local\daw-mcp\mcp-server\dist\mcp-server.js`), and killed
   the running node process to force a respawn - confirmed the harness
   auto-respawns it immediately (a new PID appeared within ~3s of the kill,
   no manual restart needed beyond killing the old one).
@@ -471,7 +471,7 @@ zero test coverage, unlike the smaller Device/Browser handlers.
   auto-generated "Inst N" name).
 - **Why this took multiple restart attempts**: the daw MCP server this
   Claude Code setup actually runs is an installed copy at
-  `C:\Users\d7\.local\daw-mcp\mcp-server\dist\mcp-server.js` (bundled via
+  `C:\Users\<user>\.local\daw-mcp\mcp-server\dist\mcp-server.js` (bundled via
   `npm run bundle` in `mcp-server/`), not this repo's own
   `mcp-server/dist/`. Editing the repo source alone does nothing until
   that installed bundle is rebuilt and copied over. Restarting Bitwig
